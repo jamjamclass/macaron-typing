@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>마카롱 타자연습</title>
+    <link rel="preload" as="image" href="img/index_bg.webp">
+    <link href="https://fonts.googleapis.com/css2?family=Dongle:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* 첫 화면 그림(제미나이 시안, 21:9) 위에 카드 자리만 투명하게 얹는다.
+           그림은 창 높이에 맞추고, 창이 좁으면 양옆 배경만 잘린다(제목·카드는 가운데 57% 안에 있음).
+           창이 그림보다 더 길면 양옆에 같은 그림을 뒤집어 이어 붙인다. 자리(%)는 그림 크기 2986×1280에서 잰 값. */
+        * { box-sizing: border-box; }
+        html, body { margin: 0; height: 100%; }
+        body { background: linear-gradient(#EFBECA 50%, #B3D4AD 50%); overflow: hidden; }
+        .stage {
+            --sh: min(100vh, calc(100vw / 1.36));
+            position: absolute; left: 50%; top: 50%;
+            height: var(--sh); width: calc(var(--sh) * 2986 / 1280);
+            transform: translate(-50%, -50%);
+            background: url('img/index_bg.webp') center / 100% 100% no-repeat;
+        }
+        .stage::before, .stage::after {
+            content: ''; position: absolute; top: 0; width: 100%; height: 100%;
+            background: inherit; transform: scaleX(-1); pointer-events: none;
+        }
+        .stage::before { right: calc(100% - 1px); }
+        .stage::after { left: calc(100% - 1px); }
+        .spot {
+            position: absolute; z-index: 1; display: block;
+            left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
+            width: calc(var(--w) * 1%); height: calc(var(--h) * 1%);
+            /* 같은 그림을 잘라 넣어서, 올리면 카드가 그대로 쑥 올라오게 */
+            background-image: url('img/index_bg.webp');
+            background-size: calc(10000% / var(--w)) calc(10000% / var(--h));
+            background-position: calc(var(--x) / (100 - var(--w)) * 100%) calc(var(--y) / (100 - var(--h)) * 100%);
+            border-radius: 8.3% / 12.5%;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        /* 고르면(마우스를 올리면) 카드 색으로 은은하게 빛나기 */
+        .spot:hover, .spot:focus-visible {
+            transform: translateY(-1.5%) scale(1.05);
+            box-shadow: 0 0 0 3px var(--glow), 0 0 20px 5px color-mix(in srgb, var(--glow) 40%, transparent), 0 14px 24px rgba(70, 60, 80, .2);
+            z-index: 2; outline: none;
+        }
+        .spot:active { transform: scale(.98); }
+        .footer {
+            position: absolute; left: 0; right: 0; bottom: 1%; z-index: 1;
+            text-align: center; font-family: 'Dongle', sans-serif; font-size: calc(var(--sh) * .031); line-height: 1; color: #4A7A62;
+        }
+        .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    </style>
+</head>
+<body>
+    <main class="stage">
+        <h1 class="sr">마카롱 타자연습</h1>
+        <a class="spot" href="fingering.html" style="--x:22.940; --y:35.938; --w:17.013; --h:26.328; --glow:#F0647F" aria-label="1. 운지법 연습"></a>
+        <a class="spot" href="word.html" style="--x:41.527; --y:35.938; --w:17.013; --h:26.328; --glow:#EDAE35" aria-label="2. 낱말연습"></a>
+        <a class="spot" href="sentence.html" style="--x:60.013; --y:35.938; --w:17.013; --h:26.328; --glow:#9470E2" aria-label="3. 단문연습"></a>
+        <a class="spot" href="long.html" style="--x:32.188; --y:65.816; --w:17.031; --h:26.162; --glow:#3DB88B" aria-label="4. 장문연습"></a>
+        <a class="spot" href="games.html" style="--x:50.781; --y:65.816; --w:17.031; --h:26.162; --glow:#CF55BE" aria-label="5. 타자게임"></a>
+        <footer class="footer">© 2026 잼잼클래쓰 · JamJamClass</footer>
+    </main>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- Card click sound: sparkle arpeggio (no external assets) ----
+  var actx = null;
+  function ctx(){
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+
+  function playSparkle(){
+    var c = ctx();
+    var t = c.currentTime;
+    var notes = [1567.98, 1975.53, 2637.02];
+    notes.forEach(function(freq, i){
+      var start = t + i * 0.055;
+      var osc = c.createOscillator();
+      var gain = c.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+      osc.connect(gain); gain.connect(c.destination);
+      osc.start(start); osc.stop(start + 0.24);
+    });
+  }
+
+  document.querySelectorAll("a.spot").forEach(function(card){
+    card.addEventListener("click", function(e){
+      e.preventDefault();
+      playSparkle();
+      var href = card.getAttribute("href");
+      setTimeout(function(){ window.location.href = href; }, 180);
+    });
+  });
+})();
+</script>
+    <script>
+        // ⭐️ F12(개발자 도구) 및 관련 단축키 비활성화 - 학생들이 실수로 눌러서 화면이 이상해지는 것 방지용
+        document.addEventListener('keydown', function (e) {
+            if (
+                e.key === 'F12' ||
+                (e.ctrlKey && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(e.key)) ||
+                (e.ctrlKey && (e.key === 'U' || e.key === 'u'))
+            ) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
