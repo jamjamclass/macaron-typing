@@ -255,6 +255,7 @@ body.home .back,body.home .sound{background:rgba(24,16,62,.62);color:var(--cream
 .mode .art .row4{position:absolute;left:0;right:0;bottom:22px;height:3px;background:rgba(255,246,233,.25)}
 @media (prefers-reduced-motion:reduce){.sky i,.lane.cur::after,.key.soon .bc{animation:none}}
 </style>
+<link rel="stylesheet" href="jjset.css">
 </head>
 <body>
 <div class="sky" id="sky"></div>
@@ -707,7 +708,7 @@ addEventListener('keydown',e=>{
 drawSound();show('home');
 })();
 </script>
-<style>.jjFoot{position:fixed;margin:0;font-size:14px;line-height:1;color:rgba(255,255,255,.95);text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;left:0;right:0;bottom:10px;text-align:center;z-index:5}body:not(.home) .jjFoot{display:none}</style>
-<footer class="jjFoot">© 2026 잼잼클래쓰 · JamJamClass</footer>
+<style class="jjHide">body:not(.home) .jjSet{display:none}</style>
+<div class="jjSet bc lt"><span class="jjTxt"><span class="jjCopy">©</span>2026 잼잼클래쓰 · JamJamClass</span></div>
 </body>
 </html>
